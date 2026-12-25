@@ -2,126 +2,144 @@ Article 1: The Foundations -- Scaffolding the Single-Repo ATDD Base
 
 Welcome to the first installment of the Sovereign Engineering series. In this article, we are moving from a "hope-based" development model to a "proof-based" one. We begin by building the foundation: a professional, production-ready green-field project using Acceptance Test-Driven Development (ATDD).
 
-Before we touch a single line of code, we must establish the infrastructure that allows an AI agent (or a human) to operate with rigor. We will start with a Single-Repository approach--the most accessible entry point--where our specifications and our application live side-by-side.
-🏗️ The Architectural Blueprint: The Double Loop
+We will start with a Single-Repository approach. This is the most accessible entry point, where your requirements, your tests, and your application code live side-by-side. While later articles will introduce more rigorous boundaries, this stage is where you master the "Double Loop" of development.
+🌟 The Concept: What is ATDD?
 
-In a standard TDD workflow, you write a test, write a function, and repeat. ATDD evolves this into a Double Loop.
+In traditional development, we often write code and then write tests to see if it works. Acceptance Test-Driven Development (ATDD) flips this.
 
-The Outer Loop (Acceptance): We define a business goal in plain language (Gherkin). We write a "Black Box" test that fails because the feature doesn’t exist. This is the Sovereign Truth.
+ATDD is a practice where the "blueprint"--the acceptance criteria--is written as a set of automated tests before any code is written. These tests define exactly what a feature must do to be considered "done." If the tests pass, the feature is complete. If they don’t, the implementation is insufficient.
+📚 Foundational Knowledge: TDD, ATDD, and the Double Loop
 
-The Inner Loop (TDD): To make the outer test pass, we enter the TDD cycle--writing small unit tests and implementation code.
+For those already seasoned in TDD and Gherkin, this section serves as a quick alignment on the terminology used throughout the series; feel free to proceed directly to the Constraints & Cultural Shift or the Build Guide.
+1. Test-Driven Development (TDD)
 
-To achieve this, we organize the project into four layers of abstraction:
+TDD is a developer-centric process focused on implementation. It follows a strict Red → Green → Refactor cycle:
 
-The Business Layer: The high-level requirement.
+Red: Write a tiny test for a tiny piece of logic. Run it. It fails (Red).
 
-The Scenario Layer: The Gherkin .feature files (Given/When/Then).
+Green: Write just enough code to make that test pass (Green).
 
-The Glue Layer: The "Step Definitions" that translate Gherkin into executable code.
+Refactor: Clean up the code while keeping the test green.
+TDD asks: "Am I building the code correctly?"
+2. Acceptance Test-Driven Development (ATDD)
 
-The Implementation Layer: The actual application logic.
-🛠️ Step 1: Scaffolding the Environment
+ATDD is a business-centric process. It uses Gherkin, a plain-English way of writing scenarios:
 
-We will use Python, Pytest-BDD (for Gherkin support), and Playwright (for black-box API/UI testing).
+Given: The starting state (e.g., "Given the user is logged in").
 
-If you are using an AI agent to set this up, provide the following prompt to start from a blank directory.
-🚀 Scaffolding Prompt #1: Project Structure
+When: The action taken (e.g., "When they click ‘Reset Password’").
 
-"I am starting a green-field project. I need you to scaffold a professional Python project structure for an ATDD workflow. Please create the following directory structure and files:
+Then: The expected result (e.g., "Then they should receive an email").
+ATDD asks: "Am I building the right thing?"
+3. The Double Loop
+
+In a professional workflow, these two practices form a Double Loop:
+
+The Outer Loop (ATDD): You write a Gherkin scenario → It fails.
+
+The Inner Loop (TDD): To make that outer test pass, you perform several small TDD cycles (Red → Green → Refactor) to build the necessary logic.
+
+Completion: Once the inner loop is finished, the outer acceptance test finally passes.
+⚙️ Constraints & Cultural Shift
+Technical Constraints
+
+Tooling: Requires a language with a strong testing ecosystem (we use Python).
+
+Environment: You need a way to run a "black box" test--meaning the test interacts with the app from the outside (via API or UI) rather than calling internal functions.
+
+Overhead: Initial setup is slower because you write the "Judge" before the "Defendant."
+Cultural Constraints
+
+The "Shift-Left" Mindset: Testing is no longer the "last step" before release; it is the first step of development.
+
+Accepting Failure: In ATDD, a failing test is not a "bug"; it is a requirement that hasn’t been met yet.
+
+Collaboration: Gherkin files are a shared language. They are meant to be reviewed by both engineers and non-technical stakeholders to ensure the "Truth" is agreed upon before coding begins.
+🛠️ The Build Guide: Step-by-Step Scaffolding
+
+We will use Python, Pytest-BDD (for Gherkin), and Playwright (for black-box testing). If you are using an AI agent to set this up, use these prompts in order.
+Step 1: Project Structure
+
+Prompt:
+
+"I am starting a green-field project using ATDD. Please scaffold a professional Python project structure. Create the following:
 
 /project-root
 ├── .gitignore (Standard Python)
-├── pyproject.toml (Using Poetry or pip, include pytest, pytest-bdd, playwright, and pytest-asyncio)
-├── README.md
-├── src/ (Application source code)
-│   └── app/ (Package directory)
-├── tests/
-│   ├── unit/ (For TDD inner-loop tests)
-│   └── acceptance/ (The ATDD outer-loop)
-│       ├── features/ (Gherkin .feature files)
-│       └── steps/ (The Glue Layer/Step definitions)
-└── config/ (Environment variables and settings)
+├── pyproject.toml (Include pytest, pytest-bdd, playwright, and pytest-asyncio)
+├── src/app/ (Application source code)
+├── tests/unit/ (For TDD inner-loop tests)
+├── tests/acceptance/ (The ATDD outer-loop)
+│   ├── features/ (Gherkin .feature files)
+│   └── steps/ (The Glue Layer/Step definitions)
+└── config/ (Settings)
 
-Please provide the content for pyproject.toml and a basic __init__.py in the necessary directories. Ensure the structure is clean and follows PEP 8 standards."
-⚙️ Step 2: Pipeline Zero (CI/CD)
+Please provide the pyproject.toml content and ensure the directory structure follows PEP 8."
+Step 2: Pipeline Zero (The Safety Net)
 
-A "Sovereign" system is only as good as its enforcement. We need a pipeline that runs every time code is pushed to ensure the "Truth" (the tests) is still valid.
-🚀 Scaffolding Prompt #2: GitHub Actions Pipeline
+Prompt:
 
-"Now that the project structure is set, create a GitHub Actions workflow file at .github/workflows/pipeline.yml. This pipeline should:
+"Create a GitHub Actions workflow at .github/workflows/pipeline.yml. This pipeline should:
 
 Trigger on every push to main and all pull requests.
 
-Set up the Python environment.
-
-Install dependencies from pyproject.toml.
+Install Python and the dependencies from pyproject.toml.
 
 Install Playwright browsers.
 
 Run all tests in the tests/ directory.
 
-Fail the build if any test fails.
+Fail the build if any test fails."
+Step 3: The "Outer Loop" (The Requirement)
 
-Ensure the workflow is optimized for speed using caching for pip dependencies."
-🔄 Step 3: The Agentic Implementation Loop
+Prompt:
 
-Now we implement our first feature: "User Password Reset via Email." We will guide the agent through the Double Loop.
-🚀 Prompt #3: Defining the Scenarios (The Outer Loop)
+"We are implementing a ‘Password Reset’ feature. The user enters their email, receives a token, and sets a new password. The token must expire after 1 hour.
 
-"We are implementing the ‘Password Reset’ feature. The user should enter their email, receive a secure token, and set a new password. The token must expire after 1 hour.
+Act as a QA Architect. Write 3-5 acceptance scenarios in Gherkin format (Given/When/Then) that cover the happy path and a few edge cases (e.g., expired tokens). Save these into tests/acceptance/features/password_reset.feature."
+Step 4: The "Glue Layer" (The Translator)
 
-Act as a Product Owner and QA Architect. Please write 3-5 acceptance scenarios in Gherkin format (Given/When/Then) that cover the happy path and critical edge cases (e.g., expired tokens). Save these into tests/acceptance/features/password_reset.feature."
-🚀 Prompt #4: Building the Glue Layer (The Translator)
+Prompt:
 
 "Now, act as a QA Automation Engineer. Look at the password_reset.feature file. Using pytest-bdd and Playwright, write the Glue Layer in tests/acceptance/steps/test_password_reset.py.
 
-Do NOT implement the application logic yet. Create the step definitions such that they make requests to a hypothetical API (e.g., POST /request-reset). Since the API does not exist, these tests SHOULD fail immediately. This is our source of truth."
-🚀 Prompt #5: The TDD Inner Loop (The Implementation)
+Do NOT implement the application logic yet. Create the step definitions so they make requests to a hypothetical API (e.g., POST /request-reset). Since the API doesn’t exist, these tests SHOULD fail. This is our source of truth."
+Step 5: The "Inner Loop" (Implementation)
 
-"Your goal is to make the acceptance tests pass. You must now enter the TDD inner loop:
+Prompt:
+
+"Your goal is to make the acceptance tests pass. Use the TDD inner loop:
 
 Read the failing acceptance tests.
 
-Write the minimum implementation code in src/app/ to satisfy the first failing scenario.
+Write the minimum code in src/app/ to satisfy the first failing scenario.
 
-Write a corresponding unit test in tests/unit/ to verify the logic.
+Write a unit test in tests/unit/ to verify that specific logic.
 
-Repeat this process--Iterate → Test → Fix--until all scenarios in password_reset.feature pass.
+Repeat until all scenarios in password_reset.feature pass.
 
-Provide a summary of the files created and the logic implemented once the tests are green."
-✅ Step 4: Validation
+Provide a summary of the files created and the logic implemented."
+✅ Validation: How to know it’s working
 
-To verify your setup, run the following command in your terminal:
+Run the following command in your terminal:
 Shell
 
 1
 pytest tests/acceptance
 
-The Definition of Success:
+Success looks like this:
 
 The tests run without import errors.
 
 All scenarios in the .feature file are marked as PASSED.
 
-The src/app/ contains logic that was driven directly by the requirements.
-💡 Pro-Tips & Pitfalls
-⚠️ The "White-Box" Temptation
+Your src/app/ contains logic that was driven directly by the requirements, not guessed.
+🗺️ Series Navigation: Where am I?
 
-One of the most common mistakes in Article 1 is writing "White-Box" tests in the Glue Layer.
+You have just completed Stage 1: The Foundations.
 
-WRONG: assert db.query("SELECT * FROM tokens").count() == 1 (This tests the DB, not the behavior).
+What we did: We set up a project where the requirements (Gherkin) drive the code. We learned the "Double Loop" and built a basic CI/CD pipeline.
 
-RIGHT: assert response.status_code == 200 (This tests the observable behavior).
-Keep your Glue Layer strictly black-box.
-🛠️ Handling Flaky Tests
+The Problem: Because everything is in one repo, it’s too easy to "cheat" by writing tests that access the database directly instead of behaving like a real user.
 
-If you are testing a UI with Playwright, you will encounter "flakiness" (tests failing due to timing).
-
-Tip: Use expect(locator).to_be_visible() instead of hard sleep() calls. The Glue Layer should be as stable as possible so the agent doesn’t hallucinate bugs that are actually just timing issues.
-🤖 Agent Drift
-
-If the agent starts changing the Gherkin scenarios to match its bugs, stop it immediately. The .feature files are Sovereign. The code must change to match the spec; the spec must never change to match the code.
-
-You have now scaffolded the foundations of a Sovereign project. You have a project structure, a CI/CD pipeline, and a working ATDD loop. However, because everything is in one repo, it is too easy for an agent (or a human) to "cheat" by accessing internal application states.
-
-In Article 2, we will break the boundary and move to the Bounded Repository strategy to enforce a strict "Judge vs. Defendant" architecture.
+Next Step: In Article 2, we will move to the Bounded Repository Strategy, where we physically split the project into a "Judge" repo and a "Defendant" repo to enforce strict black-box testing.
